@@ -1,0 +1,2 @@
+import Link from 'next/link'
+export default function NotFound() { return <div className="page-wrap"><section className="section-panel text-center py-14"><p className="text-5xl font-black text-blue-200">404</p><h1 className="mt-3 text-2xl font-bold text-blue-950">This page could not be found</h1><p className="mt-2 text-sm text-gray-500">The listing may have expired or the address may be incorrect.</p><Link className="primary-button inline-block mt-5" href="/">Go to Job Gyaan home</Link></section></div> }

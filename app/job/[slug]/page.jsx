@@ -1,37 +1,30 @@
-import { supabase } from '@/lib/supabase'
 import { notFound } from 'next/navigation'
+import Link from 'next/link'
+import { getJobBySlug, getPublishedJobs } from '@/lib/jobs'
+import { SITE_URL } from '@/lib/site'
 
-export default async function JobDetail({ params }) {
-  const { slug } = await params
-  const { data: job } = await supabase.from('jobs').select('*').eq('slug', slug).single()
-  if (!job) notFound()
-
-  return (
-    <div className="max-w-3xl mx-auto px-4 py-8">
-      <div className="bg-white rounded-xl border p-6">
-        <p className="text-sm text-blue-600 font-medium">{job.organization}</p>
-        <h1 className="text-2xl font-bold mt-1">{job.title}</h1>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6 text-sm">
-          <Info label="Vacancies" value={job.vacancies} />
-          <Info label="Location" value={job.location} />
-          <Info label="Qualification" value={job.qualification} />
-          <Info label="Age" value={job.age_min && job.age_max ? `${job.age_min}–${job.age_max} yrs` : null} />
-        </div>
-        <div className="mt-6 grid md:grid-cols-2 gap-4">
-          <Box title="Important Dates"><Row k="Start Date" v={job.start_date} /><Row k="Last Date" v={job.last_date} /></Box>
-          <Box title="Application Fee"><Row k="General" v={job.fee_general} /><Row k="OBC" v={job.fee_obc} /><Row k="SC/ST" v={job.fee_sc} /></Box>
-        </div>
-        {job.description && <div className="mt-6 whitespace-pre-wrap text-sm" dangerouslySetInnerHTML={{ __html: job.description }} />}
-        <div className="mt-8 flex flex-wrap gap-3">
-          {job.apply_link && <a href={job.apply_link} target="_blank" rel="noreferrer" className="px-5 py-2.5 bg-blue-700 text-white rounded-lg font-medium">Apply Online</a>}
-          {job.notification_link && <a href={job.notification_link} target="_blank" rel="noreferrer" className="px-5 py-2.5 border rounded-lg font-medium">Notification PDF</a>}
-        </div>
-        <p className="mt-6 text-xs text-gray-500">⚠️ Ye private website hai. Official notification zaroor check karein.</p>
-      </div>
-    </div>
-  )
+export async function generateMetadata({ params }) {
+ const { slug } = await params; const { job } = await getJobBySlug(slug)
+ if (!job) return { title: 'Job not found' }
+ return { title: `${job.title} - ${job.organization || 'Government Job'}`, description: `${job.title}${job.vacancies ? ` with ${job.vacancies} vacancies` : ''}. Check eligibility, dates and official notification on Job Gyaan.`, alternates: { canonical: `/job/${job.slug}` }, openGraph: { title: job.title, description: `${job.organization || ''} recruitment details`, url: `/job/${job.slug}`, type: 'article' } }
 }
-
-function Info({ label, value }) { return <div><p className="text-gray-500 text-xs">{label}</p><p className="font-semibold">{value || '—'}</p></div> }
-function Box({ title, children }) { return <div className="border rounded-lg p-4"><h2 className="font-semibold mb-2">{title}</h2>{children}</div> }
-function Row({ k, v }) { return <div className="flex justify-between text-sm py-1"><span className="text-gray-500">{k}</span><span>{v || '—'}</span></div> }
+function Info({ label, value }) { if (value === null || value === undefined || value === '') return null; return <div className="detail-row"><span>{label}</span><span>{value}</span></div> }
+export default async function JobDetail({ params }) {
+ const { slug } = await params; const { job, error } = await getJobBySlug(slug)
+ if (!job) { if (error) return <div className="page-wrap"><div className="empty-state">{error} Configure Supabase and apply the migration.</div></div>; notFound() }
+ const { jobs: related } = await getPublishedJobs({ category: job.category, pageSize: 3 })
+ const jobPosting = { '@context': 'https://schema.org', '@type': 'JobPosting', title: job.title, description: job.description || `${job.title} — verify all details in the official notification.`, datePosted: job.published_at || job.created_at, validThrough: job.last_date || undefined, hiringOrganization: { '@type': 'Organization', name: job.organization || 'See official notification' }, employmentType: job.job_type || undefined, jobLocation: job.state || job.location ? { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: job.location || job.state, addressRegion: job.state || undefined, addressCountry: 'IN' } } : undefined }
+ const breadcrumb = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type':'ListItem',position:1,name:'Home',item:SITE_URL },{ '@type':'ListItem',position:2,name:'Latest Jobs',item:`${SITE_URL}/latest-jobs` },{ '@type':'ListItem',position:3,name:job.title,item:`${SITE_URL}/job/${job.slug}` }] }
+ const share = encodeURIComponent(`${SITE_URL}/job/${job.slug}`)
+ return <div className="page-wrap"><div className="text-xs text-gray-500 mb-3"><Link href="/">Home</Link> / <Link href="/latest-jobs">Latest Jobs</Link> / {job.title}</div>
+  <div className="grid lg:grid-cols-[minmax(0,1fr)_280px] gap-5 items-start"><article className="section-panel"><div className="tag inline-block mb-3">{job.category.replaceAll('_',' ').toUpperCase()}</div><h1 className="text-2xl md:text-3xl font-bold text-blue-950 leading-tight">{job.title}</h1><p className="mt-2 text-gray-600">{job.organization || 'Organization not specified'}</p>
+   <div className="detail-grid mt-5"><Info label="Total Vacancies" value={job.vacancies}/><Info label="Qualification" value={job.qualification}/><Info label="State / Location" value={job.state || job.location}/><Info label="Job Type" value={job.job_type}/><Info label="Age Limit" value={job.age_min != null && job.age_max != null ? `${job.age_min}–${job.age_max} years` : null}/><Info label="Starting Date" value={job.start_date}/><Info label="Last Date" value={job.last_date}/><Info label="Salary" value={job.salary}/><Info label="General Fee" value={job.fee_general}/><Info label="OBC Fee" value={job.fee_obc}/><Info label="SC/ST Fee" value={job.fee_sc}/><Info label="Selection Process" value={job.selection_process}/></div>
+   {job.description && <section className="mt-6"><h2 className="text-lg font-bold text-blue-950 mb-2">Job Details</h2><div className="text-sm leading-7 whitespace-pre-wrap">{job.description}</div></section>}
+   {job.application_process && <section className="mt-5"><h2 className="text-lg font-bold text-blue-950 mb-2">Application Process</h2><p className="text-sm leading-7 whitespace-pre-wrap">{job.application_process}</p></section>}
+   <div className="mt-6 flex flex-wrap gap-2">{job.apply_link && <a className="primary-button" href={job.apply_link} target="_blank" rel="noopener noreferrer">Apply Online ↗</a>}{job.notification_link && <a className="rounded-md border border-blue-200 px-4 py-2 text-sm font-bold text-blue-800" href={job.notification_link} target="_blank" rel="noopener noreferrer">Official Notification ↗</a>}<button onClick={undefined} className="rounded-md border px-4 py-2 text-sm print:hidden" type="button" id="print-job" data-print>Print</button></div>
+   <p className="mt-6 border-t pt-4 text-xs text-gray-500">Important: Job Gyaan is an independent information portal. Confirm eligibility, dates, fees and instructions from the official notification before applying.</p>
+   <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jobPosting).replace(/</g,'\\u003c') }}/><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb).replace(/</g,'\\u003c') }}/>
+  </article><aside><div className="sidebar-box"><h2>Share this update</h2><div className="grid gap-2"><a className="text-sm text-green-700" href={`https://wa.me/?text=${share}`} target="_blank" rel="noopener noreferrer">Share on WhatsApp</a><a className="text-sm text-blue-700" href={`https://t.me/share/url?url=${share}&text=${encodeURIComponent(job.title)}`} target="_blank" rel="noopener noreferrer">Share on Telegram</a></div></div>{related.filter((item) => item.slug !== job.slug).length > 0 && <div className="sidebar-box"><h2>Related Updates</h2>{related.filter((item) => item.slug !== job.slug).map((item) => <Link key={item.id} className="block border-b py-2 text-sm text-blue-800" href={`/job/${item.slug}`}>{item.title}</Link>)}</div>}</aside></div>
+  <script dangerouslySetInnerHTML={{ __html: `document.getElementById('print-job')?.addEventListener('click',()=>window.print())` }}/>
+ </div>
+}
