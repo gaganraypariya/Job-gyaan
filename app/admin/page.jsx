@@ -1,30 +1,127 @@
-import Link from 'next/link'
-import { redirect } from 'next/navigation'
-import { createSupabaseServerClient } from '@/lib/supabase-server'
-import { signOutAdmin } from '@/app/admin/actions'
-import { CATEGORY_LABELS } from '@/lib/site'
+'use client'
+import { useState } from 'react'
+import { supabase } from '@/lib/supabase'
 
-const blank = {}
-export default async function AdminPage({ searchParams }) {
- const supabase = await createSupabaseServerClient()
- if (!supabase) redirect('/admin/login?error=configuration')
- const { data: { user } } = await supabase.auth.getUser()
- const allowed = (process.env.ADMIN_EMAILS || '').split(',').map((x) => x.trim().toLowerCase()).includes((user?.email || '').toLowerCase())
- if (!user || !allowed) redirect('/admin/login')
- const params = await searchParams
- const q = String(params?.q || '').trim().replace(/[,%()]/g, ' ')
- let query = supabase.from('jobs').select('id,title,slug,category,status,is_featured,last_date,organization').order('created_at', { ascending: false }).limit(100)
- if (q) query = query.or(`title.ilike.%${q}%,organization.ilike.%${q}%`)
- const { data: jobs, error } = await query
- return <div className="page-wrap"><div className="flex flex-wrap items-center justify-between gap-3 mb-5"><div><h1 className="text-2xl font-bold text-blue-950">Admin Dashboard</h1><p className="text-sm text-gray-500">Signed in as {user.email}</p></div><form action={signOutAdmin}><button className="rounded border bg-white px-4 py-2 text-sm">Sign out</button></form></div>
- <section className="section-panel"><h2 className="text-lg font-bold text-blue-900">{blank.id ? 'Edit listing' : 'Add or edit a listing'}</h2><p className="text-xs text-gray-500 mb-4">Drafts are private; publishing makes the listing visible. Add real information only after checking the official source.</p>
- <form action="/admin/save" method="post" className="grid md:grid-cols-2 gap-3">
-  <Field name="title" label="Job title" required/><Field name="slug" label="SEO slug" required/><label className="text-sm">Category<select name="category" className="admin-input block w-full">{Object.entries(CATEGORY_LABELS).map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label><Field name="organization" label="Organization"/><Field name="state" label="State"/><Field name="job_type" label="Job type / department"/><Field name="location" label="Location"/><Field name="qualification" label="Qualification"/><Field name="vacancies" label="Total vacancies" type="number"/><Field name="start_date" label="Start date" type="date"/><Field name="last_date" label="Last date" type="date"/><Field name="salary" label="Salary"/><Field name="age_min" label="Minimum age" type="number"/><Field name="age_max" label="Maximum age" type="number"/><Field name="fee_general" label="General fee"/><Field name="fee_obc" label="OBC fee"/><Field name="fee_sc" label="SC/ST fee"/><Field name="apply_link" label="Apply online URL" type="url"/><Field name="notification_link" label="Official notification URL" type="url"/><Field name="selection_process" label="Selection process"/><Field name="application_process" label="Application process"/><label className="md:col-span-2 text-sm">Description<textarea name="description" rows="4" className="admin-input block w-full"/></label><label className="flex gap-2 items-center text-sm"><input type="checkbox" name="is_featured"/> Featured</label><label className="text-sm">Publication status<select name="status" className="admin-input block w-full"><option value="draft">Draft</option><option value="published">Published</option></select></label><button className="primary-button md:col-span-2">Save listing</button>
- </form></section>
- <section className="section-panel"><div className="section-heading"><h2>Manage Listings</h2><form className="flex gap-2"><input className="admin-input" name="q" defaultValue={q} placeholder="Search title or organization"/><button className="primary-button">Filter</button></form></div>
- {error && <p className="empty-state">{error.message} Check the migration and Supabase row-level policies.</p>}
- <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr className="border-b text-gray-500"><th className="p-2">Listing</th><th className="p-2">Category</th><th className="p-2">Status</th><th className="p-2">Last date</th><th className="p-2">Action</th></tr></thead><tbody>{jobs?.map((job)=><tr className="border-b" key={job.id}><td className="p-2"><b>{job.title}</b><div className="text-xs text-gray-500">{job.organization}</div></td><td className="p-2">{CATEGORY_LABELS[job.category] || job.category}</td><td className="p-2">{job.status}{job.is_featured ? ' · featured' : ''}</td><td className="p-2">{job.last_date || '—'}</td><td className="p-2"><Link className="text-blue-700" href={`/job/${job.slug}`}>View</Link></td></tr>)}</tbody></table></div>
- {!jobs?.length && !error && <p className="empty-state mt-3">No listings found.</p>}</section>
- </div>
+const empty = { 
+  title:'', slug:'', category:'job', organization:'', location:'',
+  qualification:'', vacancies:'', start_date:'', last_date:'',
+  fee_general:'', fee_obc:'', fee_sc:'', age_min:'', age_max:'',
+  apply_link:'', notification_link:'', description:'', is_featured:false 
 }
-function Field({ name, label, type='text', required=false }) { return <label className="text-sm">{label}<input className="admin-input block w-full mt-1" name={name} type={type} required={required}/></label> }
+
+export default function Admin() {
+  const [form, setForm] = useState(empty)
+  const [msg, setMsg] = useState('')
+  
+  const update = (k, v) => setForm(f => ({ ...f, [k]: v }))
+  const makeSlug = () => update('slug', form.title.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''))
+  
+  const submit = async (e) => {
+    e.preventDefault()
+    const payload = {
+      ...form,
+      vacancies: form.vacancies ? Number(form.vacancies) : null,
+      age_min: form.age_min ? Number(form.age_min) : null,
+      age_max: form.age_max ? Number(form.age_max) : null,
+      start_date: form.start_date || null,
+      last_date: form.last_date || null,
+    }
+    const { error } = await supabase.from('jobs').insert(payload)
+    if (error) setMsg('❌ ' + error.message)
+    else { setMsg('✅ Post added successfully!'); setForm(empty) }
+  }
+
+  // Category check karne ke liye
+  const isJob = form.category === 'job'
+  const isResultOrAdmit = form.category === 'result' || form.category === 'admit_card' || form.category === 'answer_key'
+  const isSyllabus = form.category === 'syllabus'
+
+  return (
+    <div className="max-w-3xl mx-auto px-4 py-8">
+      <h1 className="text-xl font-bold mb-4">Add New Post</h1>
+      <form onSubmit={submit} className="bg-white border rounded-xl p-6 space-y-4">
+        {msg && <p className="text-sm font-medium p-2 bg-gray-100 rounded">{msg}</p>}
+
+        {/* Basic Info (Sabke liye) */}
+        <Field label="Title" value={form.title} onChange={v => update('title', v)} required />
+        <div className="flex gap-2 items-end">
+          <Field label="Slug (URL)" value={form.slug} onChange={v => update('slug', v)} required />
+          <button type="button" onClick={makeSlug} className="px-3 py-2 bg-gray-200 rounded text-sm hover:bg-gray-300">Auto</button>
+        </div>
+        <Select label="Category" value={form.category} onChange={v => update('category', v)} options={['job','result','admit_card','answer_key','syllabus']} />
+        <Field label="Organization" value={form.organization} onChange={v => update('organization', v)} />
+
+        {/* Job Specific Fields */}
+        {isJob && (
+          <div className="p-4 bg-blue-50 border border-blue-100 rounded-lg space-y-4">
+            <h3 className="text-sm font-semibold text-blue-800">Job Details</h3>
+            <div className="grid grid-cols-2 gap-4">
+              <Field label="Location" value={form.location} onChange={v => update('location', v)} />
+              <Field label="Qualification" value={form.qualification} onChange={v => update('qualification', v)} />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <Field label="Vacancies" type="number" value={form.vacancies} onChange={v => update('vacancies', v)} />
+              <Field label="Apply Link" value={form.apply_link} onChange={v => update('apply_link', v)} />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <Field label="Start Date" type="date" value={form.start_date} onChange={v => update('start_date', v)} />
+              <Field label="Last Date" type="date" value={form.last_date} onChange={v => update('last_date', v)} />
+            </div>
+            <div className="grid grid-cols-3 gap-4">
+              <Field label="Fee Gen" value={form.fee_general} onChange={v => update('fee_general', v)} />
+              <Field label="Fee OBC" value={form.fee_obc} onChange={v => update('fee_obc', v)} />
+              <Field label="Fee SC/ST" value={form.fee_sc} onChange={v => update('fee_sc', v)} />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <Field label="Age Min" type="number" value={form.age_min} onChange={v => update('age_min', v)} />
+              <Field label="Age Max" type="number" value={form.age_max} onChange={v => update('age_max', v)} />
+            </div>
+          </div>
+        )}
+
+        {/* Result / Admit Card / Answer Key Specific Fields */}
+        {isResultOrAdmit && (
+          <div className="p-4 bg-green-50 border border-green-100 rounded-lg space-y-4">
+            <h3 className="text-sm font-semibold text-green-800">Links</h3>
+            <Field label="Download / Check Link" value={form.apply_link} onChange={v => update('apply_link', v)} />
+            <Field label="Official Notification Link" value={form.notification_link} onChange={v => update('notification_link', v)} />
+          </div>
+        )}
+
+        {/* Article / Description (Sabke liye) */}
+        <div>
+          <label className="text-sm font-medium">Details / Article (HTML allowed)</label>
+          <p className="text-xs text-gray-500 mb-1">Yahan syllabus, instructions, ya puri details likho.</p>
+          <textarea value={form.description} onChange={e => update('description', e.target.value)} rows={8} className="w-full border rounded px-3 py-2 mt-1 text-sm font-mono" placeholder="<p>Yahan details likhein...</p>"/>
+        </div>
+
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={form.is_featured} onChange={e => update('is_featured', e.target.checked)} />
+          Featured (Home page par upar dikhega)
+        </label>
+
+        <button className="w-full bg-blue-700 text-white py-2.5 rounded-lg font-medium hover:bg-blue-800">Publish Post</button>
+      </form>
+    </div>
+  )
+}
+
+function Field({ label, value, onChange, type = 'text', required }) {
+  return (
+    <div>
+      <label className="text-sm font-medium">{label}</label>
+      <input type={type} value={value} required={required} onChange={e => onChange(e.target.value)} className="w-full border rounded px-3 py-2 mt-1 text-sm" />
+    </div>
+  )
+}
+
+function Select({ label, value, onChange, options }) {
+  return (
+    <div>
+      <label className="text-sm font-medium">{label}</label>
+      <select value={value} onChange={e => onChange(e.target.value)} className="w-full border rounded px-3 py-2 mt-1 text-sm">
+        {options.map(o => <option key={o} value={o}>{o}</option>)}
+      </select>
+    </div>
+  )
+}
