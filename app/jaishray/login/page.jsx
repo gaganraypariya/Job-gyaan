@@ -1,4 +1,4 @@
-import { signInAdmin } from '@/app/admin/actions'
+import { signInAdmin } from '@/app/jaishray/actions'
 export default async function AdminLogin({ searchParams }) {
  const params = await searchParams
  const messages = { configuration: 'Supabase credentials are not configured.', unauthorized: 'This account is not listed as an administrator.', credentials: 'Sign-in failed. Check your email and password.' }
