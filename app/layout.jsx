@@ -25,8 +25,7 @@ export default function RootLayout({ children }) {
               <p className="mt-1 text-xs">Independent information portal. Verify every detail with the official notification.</p>
             </div>
             
-            {/* Admin link yahan hai, ise chhupana ho toh comment out kar do */}
-            <Link href="/jaishray" className="text-blue-700 hover:underline">Admin</Link>
+            
           </div>
         </footer>
         
