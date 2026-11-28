@@ -1,5 +1,6 @@
 'use client'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 
 const empty = { 
@@ -10,9 +11,27 @@ const empty = {
 }
 
 export default function Admin() {
+  const router = useRouter()
   const [form, setForm] = useState(empty)
   const [msg, setMsg] = useState('')
+  const [isLoading, setIsLoading] = useState(true) // Security check ke liye
   
+  // 🔒 SECURITY CHECK: Jab page load ho, check karo login hai ya nahi
+  useEffect(() => {
+    const checkUser = async () => {
+      const { data: { session } } = await supabase.auth.getSession()
+      
+      if (!session) {
+        // Agar login nahi hai, toh login page par bhej do
+        router.push('/jaishray/login')
+      } else {
+        // Login hai, toh form dikhao
+        setIsLoading(false)
+      }
+    }
+    checkUser()
+  }, [router])
+
   const update = (k, v) => setForm(f => ({ ...f, [k]: v }))
   const makeSlug = () => update('slug', form.title.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''))
   
@@ -31,18 +50,29 @@ export default function Admin() {
     else { setMsg('✅ Post added successfully!'); setForm(empty) }
   }
 
-  // Category check karne ke liye
   const isJob = form.category === 'job'
   const isResultOrAdmit = form.category === 'result' || form.category === 'admit_card' || form.category === 'answer_key'
-  const isSyllabus = form.category === 'syllabus'
+
+  // 🔒 Agar check ho raha hai, toh loading screen dikhao
+  if (isLoading) {
+    return <div className="min-h-screen flex items-center justify-center text-gray-500">Checking access...</div>
+  }
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-8">
-      <h1 className="text-xl font-bold mb-4">Add New Post</h1>
-      <form onSubmit={submit} className="bg-white border rounded-xl p-6 space-y-4">
-        {msg && <p className="text-sm font-medium p-2 bg-gray-100 rounded">{msg}</p>}
+      <div className="flex justify-between items-center mb-4">
+        <h1 className="text-xl font-bold">Add New Post</h1>
+        <button 
+          onClick={async () => { await supabase.auth.signOut(); router.push('/jaishray/login') }}
+          className="text-sm text-red-600 hover:underline"
+        >
+          Logout
+        </button>
+      </div>
 
-        {/* Basic Info (Sabke liye) */}
+      <form onSubmit={submit} className="bg-white border rounded-xl p-6 space-y-4 shadow-sm">
+        {msg && <p className="text-sm font-medium p-3 bg-gray-100 rounded">{msg}</p>}
+
         <Field label="Title" value={form.title} onChange={v => update('title', v)} required />
         <div className="flex gap-2 items-end">
           <Field label="Slug (URL)" value={form.slug} onChange={v => update('slug', v)} required />
@@ -51,7 +81,6 @@ export default function Admin() {
         <Select label="Category" value={form.category} onChange={v => update('category', v)} options={['job','result','admit_card','answer_key','syllabus']} />
         <Field label="Organization" value={form.organization} onChange={v => update('organization', v)} />
 
-        {/* Job Specific Fields */}
         {isJob && (
           <div className="p-4 bg-blue-50 border border-blue-100 rounded-lg space-y-4">
             <h3 className="text-sm font-semibold text-blue-800">Job Details</h3>
@@ -79,7 +108,6 @@ export default function Admin() {
           </div>
         )}
 
-        {/* Result / Admit Card / Answer Key Specific Fields */}
         {isResultOrAdmit && (
           <div className="p-4 bg-green-50 border border-green-100 rounded-lg space-y-4">
             <h3 className="text-sm font-semibold text-green-800">Links</h3>
@@ -88,7 +116,6 @@ export default function Admin() {
           </div>
         )}
 
-        {/* Article / Description (Sabke liye) */}
         <div>
           <label className="text-sm font-medium">Details / Article (HTML allowed)</label>
           <p className="text-xs text-gray-500 mb-1">Yahan syllabus, instructions, ya puri details likho.</p>
