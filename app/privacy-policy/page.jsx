@@ -1,6 +1,6 @@
 export const metadata = {
   title: 'Privacy Policy',
-  description: 'Read how Job Gyaan handles information, cookies and advertising.',
+  description: 'Read how Fast Job Alert handles information, cookies and advertising.',
 }
 
 export default function PrivacyPolicyPage() {
@@ -8,7 +8,7 @@ export default function PrivacyPolicyPage() {
     <article className="max-w-3xl mx-auto px-4 py-10">
       <h1 className="text-3xl font-bold text-blue-900">Privacy Policy</h1>
       <div className="mt-6 space-y-5 text-gray-700 leading-7">
-        <p>This Privacy Policy explains how Job Gyaan handles information when you visit this website. We may update this policy from time to time by publishing a revised version on this page.</p>
+        <p>This Privacy Policy explains how Fast Job Alert handles information when you visit this website. We may update this policy from time to time by publishing a revised version on this page.</p>
 
         <section>
           <h2 className="text-xl font-semibold text-gray-900">Information and website use</h2>
