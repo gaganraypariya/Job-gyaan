@@ -28,9 +28,10 @@ export default function RootLayout({ children }) {
                   <p className="mt-1 text-xs">Independent information portal. Verify every detail with the official notification.</p>
                 </div>
                 <nav aria-label="Legal and information" className="flex flex-wrap gap-x-5 gap-y-2">
-                  <Link href="/about" className="hover:text-blue-700 dark:hover:text-blue-300">About</Link>
-                  <Link href="/privacy-policy" className="hover:text-blue-700 dark:hover:text-blue-300">Privacy Policy</Link>
-                  <Link href="/disclaimer" className="hover:text-blue-700 dark:hover:text-blue-300">Disclaimer</Link>
+                  <Link href="/about" className="text-gray-600 transition-colors hover:text-blue-700 dark:text-gray-400 dark:hover:text-white">About</Link>
+                  <Link href="/privacy-policy" className="text-gray-600 transition-colors hover:text-blue-700 dark:text-gray-400 dark:hover:text-white">Privacy Policy</Link>
+                  <Link href="/disclaimer" className="text-gray-600 transition-colors hover:text-blue-700 dark:text-gray-400 dark:hover:text-white">Disclaimer</Link>
+                  <Link href="/contact" className="text-gray-600 transition-colors hover:text-blue-700 dark:text-gray-400 dark:hover:text-white">Contact Us</Link>
                 </nav>
               </div>
             </footer>
