@@ -1,43 +1,41 @@
 import { createSupabaseServerClient } from '@/lib/supabase-server'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
-import { saveJob, signOutAdmin } from './actions'
+import { deleteJob, saveJob, signOutAdmin } from './actions'
 
 export default async function AdminPage() {
   const supabase = await createSupabaseServerClient()
-  
-  // 🔒 1. Server-side Security Check
+  if (!supabase) redirect('/jaishray/login?error=configuration')
+
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/jaishray/login')
 
-  const allowed = (process.env.ADMIN_EMAILS || '').split(',').map(e => e.trim().toLowerCase())
-  if (!allowed.includes(user.email.toLowerCase())) redirect('/jaishray/login?error=unauthorized')
+  const allowed = (process.env.ADMIN_EMAILS || '').split(',').map(e => e.trim().toLowerCase()).filter(Boolean)
+  if (!allowed.includes(user.email?.toLowerCase())) redirect('/jaishray/login?error=unauthorized')
 
-  // 📝 2. Main Form (Server Action ke saath)
+  const { data: jobs, error } = await supabase
+    .from('jobs')
+    .select('*')
+    .order('created_at', { ascending: false })
+
   return (
-    <div className="max-w-3xl mx-auto px-4 py-8">
+    <div className="max-w-5xl mx-auto px-4 py-8">
       <div className="flex justify-between items-center mb-4">
         <h1 className="text-xl font-bold">Add New Post</h1>
-        
-        {/* Logout Button (Server Action) */}
         <form action={signOutAdmin}>
           <button className="text-sm text-red-600 hover:underline">Logout</button>
         </form>
       </div>
 
-      {/* Form action={saveJob} ka use karta hai */}
       <form action={saveJob} className="bg-white border rounded-xl p-6 space-y-4 shadow-sm">
-        
         <Field label="Title" name="title" required />
         <div className="flex gap-2 items-end">
           <Field label="Slug (URL)" name="slug" required />
           <span className="text-xs text-gray-500 pb-3">(Title se copy karein)</span>
         </div>
-        
-        <Select label="Category" name="category" options={['job','result','admit_card','answer_key','syllabus']} />
+        <Select label="Category" name="category" options={['job','result','admit_card','answer_key','syllabus','admission']} />
         <Field label="Organization" name="organization" />
 
-        {/* Job Details */}
         <div className="p-4 bg-blue-50 border border-blue-100 rounded-lg space-y-4">
           <h3 className="text-sm font-semibold text-blue-800">Job Details</h3>
           <div className="grid grid-cols-2 gap-4">
@@ -63,21 +61,11 @@ export default async function AdminPage() {
           </div>
         </div>
 
-        {/* Result / Admit Card Details */}
-        <div className="p-4 bg-green-50 border border-green-100 rounded-lg space-y-4">
-          <h3 className="text-sm font-semibold text-green-800">Links (Result / Admit Card ke liye)</h3>
-          <Field label="Download / Check Link" name="apply_link" />
-          <Field label="Official Notification Link" name="notification_link" />
-        </div>
-
-        {/* Description */}
         <div>
           <label className="text-sm font-medium">Details / Article (HTML allowed)</label>
-          <p className="text-xs text-gray-500 mb-1">Yahan syllabus, instructions, ya puri details likho.</p>
-          <textarea name="description" rows={8} className="w-full border rounded px-3 py-2 mt-1 text-sm font-mono" placeholder="<p>Yahan details likhein...</p>"/>
+          <textarea name="description" rows={8} className="w-full border rounded px-3 py-2 mt-1 text-sm font-mono" placeholder="<p>Yahan details likhein...</p>" />
         </div>
 
-        {/* Publish Status & Featured */}
         <div className="grid grid-cols-2 gap-4 items-center pt-2">
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" name="is_featured" />
@@ -94,28 +82,67 @@ export default async function AdminPage() {
 
         <button type="submit" className="w-full bg-blue-700 text-white py-2.5 rounded-lg font-medium hover:bg-blue-800">Save Post</button>
       </form>
+
+      <section className="mt-8">
+        <h2 className="text-lg font-bold mb-3">Posts</h2>
+        {error && <p className="text-sm text-red-600 mb-3">Failed to load jobs: {error.message}</p>}
+        <div className="overflow-x-auto border rounded-xl">
+          <table className="w-full text-sm">
+            <thead className="bg-gray-50 text-left">
+              <tr>
+                <th className="px-4 py-3">Title</th>
+                <th className="px-4 py-3">Category</th>
+                <th className="px-4 py-3">Date</th>
+                <th className="px-4 py-3">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {jobs?.length ? jobs.map((job) => (
+                <tr key={job.id} className="border-t">
+                  <td className="px-4 py-3 font-medium">{job.title}</td>
+                  <td className="px-4 py-3">{job.category}</td>
+                  <td className="px-4 py-3">
+                    {job.created_at ? new Date(job.created_at).toLocaleDateString() : '—'}
+                  </td>
+                  <td className="px-4 py-3">
+                    <div className="flex items-center gap-3">
+                      <Link href={`/jaishray/edit/${job.id}`} className="text-blue-700 hover:underline">Edit</Link>
+                      <form action={deleteJob}>
+                        <input type="hidden" name="id" value={job.id} />
+                        <button type="submit" className="text-red-600 hover:underline">Delete</button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              )) : (
+                <tr>
+                  <td colSpan={4} className="px-4 py-6 text-center text-gray-500">No posts found.</td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
     </div>
   )
 }
 
-// Input Component
-function Field({ label, name, type = 'text', required }) {
+function Field({ label, name, type = 'text', required, defaultValue = '' }) {
   return (
     <div>
       <label className="text-sm font-medium">{label}</label>
-      <input type={type} name={name} required={required} className="w-full border rounded px-3 py-2 mt-1 text-sm outline-none focus:border-blue-500" />
+      <input type={type} name={name} required={required} defaultValue={defaultValue} className="w-full border rounded px-3 py-2 mt-1 text-sm outline-none focus:border-blue-500" />
     </div>
   )
 }
 
-// Select Component
-function Select({ label, name, options }) {
+function Select({ label, name, options, defaultValue }) {
   return (
     <div>
       <label className="text-sm font-medium">{label}</label>
-      <select name={name} className="w-full border rounded px-3 py-2 mt-1 text-sm outline-none focus:border-blue-500">
+      <select name={name} defaultValue={defaultValue} className="w-full border rounded px-3 py-2 mt-1 text-sm outline-none focus:border-blue-500">
         {options.map(o => <option key={o} value={o}>{o}</option>)}
       </select>
     </div>
   )
-        }
+}
