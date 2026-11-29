@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import JobSection from '@/components/job-section'
+import AnimatedText from '@/components/animated-text'
 import { getPublishedJobs } from '@/lib/jobs'
 import { CATEGORIES, POPULAR_CATEGORIES, STATES } from '@/lib/site'
 
@@ -41,8 +42,12 @@ export default async function Home() {
     <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <section className="overflow-hidden rounded-2xl bg-gradient-to-r from-blue-700 to-indigo-800 px-6 py-10 text-white shadow-lg sm:px-10 sm:py-14">
         <div className="mx-auto max-w-3xl text-center">
-          <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl">Government Jobs, Results &amp; Exam Updates</h1>
-          <p className="mx-auto mt-4 max-w-2xl text-base leading-7 text-blue-100 sm:text-lg">Find the latest central and state government recruitment notifications, results and admit cards.</p>
+          <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl">
+            Government Jobs, <AnimatedText />
+          </h1>
+          <p className="mx-auto mt-4 max-w-2xl text-base leading-7 text-blue-100 sm:text-lg">
+            Find the latest central and state government recruitment notifications, results and admit cards.
+          </p>
           <form action="/search" className="mx-auto mt-8 flex max-w-2xl flex-col gap-2 rounded-xl bg-white p-2 shadow-xl sm:flex-row">
             <input name="q" placeholder="Search job title, organization or qualification" aria-label="Search jobs" className="min-w-0 flex-1 rounded-lg border-0 px-4 py-3 text-sm text-gray-900 outline-none placeholder:text-gray-400 focus:ring-2 focus:ring-blue-500" />
             <button type="submit" className="rounded-lg bg-blue-700 px-7 py-3 text-sm font-semibold text-white transition-colors hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">Search Jobs</button>
@@ -83,7 +88,7 @@ export default async function Home() {
           <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
             <h2 className="mb-4 text-lg font-bold text-gray-900">State Wise Government Jobs</h2>
             <div className="flex flex-wrap gap-2">
-              {STATES.map((state) => <Link key={state} href={`/state/${state.toLowerCase().replace(/\s+/g, '- בה')}`} className="rounded-lg bg-gray-100 px-3 py-2 text-xs font-medium text-gray-700 transition-colors hover:bg-blue-600 hover:text-white">{state}</Link>)}
+              {STATES.map((state) => <Link key={state} href={`/state/${state.toLowerCase().replace(/\s+/g, '-')}`} className="rounded-lg bg-gray-100 px-3 py-2 text-xs font-medium text-gray-700 transition-colors hover:bg-blue-600 hover:text-white">{state}</Link>)}
             </div>
           </section>
           <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
