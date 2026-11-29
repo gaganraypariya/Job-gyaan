@@ -19,10 +19,10 @@ export default function SiteHeader() {
       <div className="h-1 w-full bg-gradient-to-r from-blue-600 via-purple-500 to-pink-500" aria-hidden="true" />
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex min-h-[68px] items-center justify-between gap-4">
-          <Link href="/" className="group inline-flex min-w-0 items-center gap-2.5 transition-transform duration-300 ease-in-out hover:scale-105" aria-label="Job Gyaan home" onClick={() => setOpen(false)}>
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-700 to-indigo-600 text-sm font-extrabold text-white shadow-md shadow-blue-900/20 transition-transform duration-300 group-hover:rotate-[-4deg]">JG</span>
+          <Link href="/" className="group inline-flex min-w-0 items-center gap-2.5 transition-transform duration-300 ease-in-out hover:scale-105" aria-label="Fast Job Alert home" onClick={() => setOpen(false)}>
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-700 to-indigo-600 text-xs font-extrabold text-white shadow-md shadow-blue-900/20 transition-transform duration-300 group-hover:rotate-[-4deg]">FJA</span>
             <span className="flex flex-col leading-tight">
-              <span className="text-lg font-extrabold tracking-tight"><span className="bg-gradient-to-r from-blue-700 to-indigo-600 bg-clip-text text-transparent dark:from-blue-400 dark:to-indigo-300">Job Gyaan</span></span>
+              <span className="text-base font-extrabold tracking-tight sm:text-lg"><span className="bg-gradient-to-r from-blue-700 to-indigo-600 bg-clip-text text-transparent dark:from-blue-400 dark:to-indigo-300">Fast Job Alert</span></span>
               <span className="mt-0.5 text-[9px] font-semibold tracking-[0.16em] text-gray-500 dark:text-gray-400">CAREER &amp; EXAM UPDATES</span>
             </span>
           </Link>
@@ -35,13 +35,7 @@ export default function SiteHeader() {
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <LanguageToggle />
             <ThemeToggle />
-            <button
-              type="button"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full text-gray-700 transition-all duration-300 hover:rotate-12 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 md:hidden dark:text-gray-200 dark:hover:bg-gray-800"
-              onClick={() => setOpen((value) => !value)}
-              aria-expanded={open}
-              aria-label={open ? 'Close navigation' : 'Open navigation'}
-            >
+            <button type="button" className="inline-flex h-10 w-10 items-center justify-center rounded-full text-gray-700 transition-all duration-300 hover:rotate-12 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 md:hidden dark:text-gray-200 dark:hover:bg-gray-800" onClick={() => setOpen((value) => !value)} aria-expanded={open} aria-label={open ? 'Close navigation' : 'Open navigation'}>
               {open ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
             </button>
           </div>
@@ -51,12 +45,7 @@ export default function SiteHeader() {
           <nav aria-label="Main navigation" className="border-t border-gray-200/80 dark:border-gray-800">
             <div className="flex flex-wrap items-center gap-x-6 gap-y-1 py-1 max-md:grid max-md:grid-cols-2 max-md:gap-x-4 max-md:py-2">
               <Link href="/" className={navLinkClass} onClick={() => setOpen(false)}>{t('Home')}<span className="absolute -bottom-0.5 left-0 h-0.5 w-0 bg-blue-600 transition-all duration-300 group-hover:w-full dark:bg-blue-400" /></Link>
-              {CATEGORIES.map((item) => (
-                <Link key={item.key} href={item.href} className={navLinkClass} onClick={() => setOpen(false)}>
-                  {t(item.label)}
-                  <span className="absolute -bottom-0.5 left-0 h-0.5 w-0 bg-blue-600 transition-all duration-300 group-hover:w-full dark:bg-blue-400" />
-                </Link>
-              ))}
+              {CATEGORIES.map((item) => <Link key={item.key} href={item.href} className={navLinkClass} onClick={() => setOpen(false)}>{t(item.label)}<span className="absolute -bottom-0.5 left-0 h-0.5 w-0 bg-blue-600 transition-all duration-300 group-hover:w-full dark:bg-blue-400" /></Link>)}
             </div>
           </nav>
         </div>
