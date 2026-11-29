@@ -12,7 +12,7 @@ export default async function QualificationPage({ params }) {
     .select('*')
     .eq('category', 'job')
     .eq('status', 'published')
-    .ilike('qualification', `%${type}%`)
+    .contains('qualification', [type])
     .order('created_at', { ascending: false })
 
   return (
