@@ -8,9 +8,9 @@ import { SITE_URL } from '@/lib/site'
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: 'Job Gyaan | Latest Government Jobs, Results & Admit Cards', template: '%s | Job Gyaan' },
-  description: 'Find the latest government job notifications, exam results, admit cards, answer keys, syllabus and admissions. Always verify details on official notices.',
-  openGraph: { siteName: 'Job Gyaan', type: 'website', locale: 'en_IN' },
+  title: { default: 'Fast Job Alert | Latest Government Jobs, Results & Admit Cards', template: '%s | Fast Job Alert' },
+  description: 'Find the latest government job notifications, exam results, admit cards, answer keys, syllabus and admissions on Fast Job Alert. Always verify details on official notices.',
+  openGraph: { siteName: 'Fast Job Alert', type: 'website', locale: 'en_IN' },
 }
 
 export default function RootLayout({ children }) {
@@ -24,7 +24,7 @@ export default function RootLayout({ children }) {
             <footer className="mt-12 border-t border-gray-200 bg-white text-gray-600 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
               <div className="mx-auto flex max-w-7xl flex-col justify-between gap-5 px-4 py-8 text-sm sm:flex-row">
                 <div>
-                  <b className="text-blue-900 dark:text-blue-300">Job Gyaan</b>
+                  <b className="text-blue-900 dark:text-blue-300">Fast Job Alert</b>
                   <p className="mt-1 text-xs">Independent information portal. Verify every detail with the official notification.</p>
                 </div>
                 <nav aria-label="Legal and information" className="flex flex-wrap gap-x-5 gap-y-2">
