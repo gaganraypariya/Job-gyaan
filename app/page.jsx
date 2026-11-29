@@ -39,7 +39,7 @@ export default async function Home() {
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      <section className="overflow-hidden rounded-2xl bg-gradient-to-r from-blue-700 to-indigo-800 px-6 py-10 text-white shadow-lg sm:px-10 sm:py-14">
+      <section className="overflow-hidden rounded-2xl bg-gradient-to-r from-blue-950 to-blue-900 px-6 py-10 text-white shadow-lg sm:px-10 sm:py-14">
         <div className="mx-auto max-w-3xl text-center">
           <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl">
             Government Jobs, Results &amp; Exam Updates
@@ -150,27 +150,27 @@ export default async function Home() {
 
 function ReferenceSection({ title, description, href, jobs }) {
   return (
-    <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
-      <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
-        <div>
-          <h2 className="text-xl font-bold text-gray-900">{title}</h2>
-          {description && <p className="mt-1 text-sm leading-6 text-gray-600">{description}</p>}
-        </div>
-        <Link href={href} className="shrink-0 text-sm font-semibold text-blue-700 hover:text-blue-900">View all</Link>
+    <section className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2 bg-blue-950 px-4 py-3">
+        <h2 className="text-lg font-bold text-white">{title}</h2>
+        <Link href={href} className="shrink-0 text-sm font-semibold text-blue-200 transition-colors hover:text-white">View all</Link>
       </div>
-      {jobs.length ? (
-        <ul className="divide-y divide-gray-100">
-          {jobs.slice(0, 8).map((job) => (
-            <li key={job.id}>
-              <Link href={`/job/${job.slug}`} className="block rounded-lg px-3 py-3 text-sm font-medium text-gray-800 transition-colors hover:bg-blue-50 hover:text-blue-800">
-                {job.title}{job.vacancies ? ` (${job.vacancies} Vacancy)` : ''}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="rounded-lg bg-gray-50 px-4 py-5 text-sm text-gray-500">No updates available right now.</p>
-      )}
+      <div className="bg-white p-4 text-gray-900 sm:p-5">
+        {description && <p className="mb-3 text-sm leading-6 text-gray-600">{description}</p>}
+        {jobs.length ? (
+          <ul className="divide-y divide-gray-100">
+            {jobs.slice(0, 8).map((job) => (
+              <li key={job.id}>
+                <Link href={`/job/${job.slug}`} className="block rounded-lg px-3 py-3 text-sm font-medium text-gray-800 transition-colors hover:bg-blue-50 hover:text-blue-800">
+                  {job.title}{job.vacancies ? ` (${job.vacancies} Vacancy)` : ''}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="rounded-lg bg-gray-50 px-4 py-5 text-sm text-gray-500">No updates available right now.</p>
+        )}
+      </div>
     </section>
   )
 }
