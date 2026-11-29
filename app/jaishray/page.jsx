@@ -1,8 +1,9 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { BriefcaseBusiness, FileText, Link2, ListChecks, LogOut, Newspaper } from 'lucide-react'
+import { BriefcaseBusiness, Link2, ListChecks, LogOut, Newspaper } from 'lucide-react'
+import DeleteButton from '@/components/delete-button'
 import { createSupabaseServerClient } from '@/lib/supabase-server'
-import { deleteJob, saveJob, signOutAdmin } from './actions'
+import { saveJob, signOutAdmin } from './actions'
 
 const categories = ['job', 'result', 'admit_card', 'answer_key', 'syllabus', 'admission']
 const qualifications = ['10th', '12th', 'Graduate', 'Post Graduate', 'B.Tech', 'Diploma', 'ITI']
@@ -107,35 +108,49 @@ export default async function AdminPage() {
       </form>
 
       <section className="mt-10">
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <div>
-            <h2 className="text-xl font-bold text-gray-900">Existing posts</h2>
-            <p className="mt-1 text-sm text-gray-500">Review, edit, or remove posts from your portal.</p>
-          </div>
+        <div className="mb-4">
+          <h2 className="text-xl font-bold text-gray-900">Existing posts</h2>
+          <p className="mt-1 text-sm text-gray-500">Review, edit, or remove posts from your portal.</p>
         </div>
         {error && <p className="mb-3 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">Failed to load jobs: {error.message}</p>}
-        <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white shadow-sm">
+        <div className="mt-10 overflow-x-auto rounded-xl border border-gray-200 bg-white shadow">
           <table className="w-full text-left text-sm">
-            <thead className="bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
-              <tr><th className="px-4 py-3 font-semibold">Title</th><th className="px-4 py-3 font-semibold">Category</th><th className="px-4 py-3 font-semibold">Date</th><th className="px-4 py-3 font-semibold">Actions</th></tr>
+            <thead className="border-b border-gray-200 bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
+              <tr>
+                <th scope="col" className="whitespace-nowrap px-4 py-3 font-semibold">Title</th>
+                <th scope="col" className="whitespace-nowrap px-4 py-3 font-semibold">Category</th>
+                <th scope="col" className="whitespace-nowrap px-4 py-3 font-semibold">Status</th>
+                <th scope="col" className="whitespace-nowrap px-4 py-3 font-semibold">Date</th>
+                <th scope="col" className="whitespace-nowrap px-4 py-3 font-semibold">Actions</th>
+              </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+            <tbody className="divide-y divide-gray-200">
               {jobs?.length ? jobs.map((job) => (
                 <tr key={job.id} className="transition-colors hover:bg-gray-50">
-                  <td className="px-4 py-3 font-medium text-gray-900">{job.title}</td>
-                  <td className="px-4 py-3 text-gray-600">{job.category}</td>
-                  <td className="whitespace-nowrap px-4 py-3 text-gray-600">{job.created_at ? new Date(job.created_at).toLocaleDateString() : '—'}</td>
-                  <td className="px-4 py-3">
-                    <div className="flex items-center gap-3">
-                      <Link href={`/jaishray/edit/${job.id}`} className="font-semibold text-blue-700 hover:text-blue-900">Edit</Link>
-                      <form action={deleteJob}>
-                        <input type="hidden" name="id" value={job.id} />
-                        <button type="submit" className="font-semibold text-red-600 hover:text-red-800">Delete</button>
-                      </form>
+                  <td className="min-w-56 px-4 py-3">
+                    <div className="font-medium text-gray-900">{job.title}</div>
+                    {job.organization && <div className="mt-0.5 text-xs text-gray-500">{job.organization}</div>}
+                  </td>
+                  <td className="whitespace-nowrap px-4 py-3">
+                    <span className="inline-flex rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-700">{job.category}</span>
+                  </td>
+                  <td className="whitespace-nowrap px-4 py-3">
+                    <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${job.status === 'published' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}`}>
+                      {job.status === 'published' ? 'Published' : 'Draft'}
+                    </span>
+                  </td>
+                  <td className="whitespace-nowrap px-4 py-3 text-gray-600">
+                    {job.created_at ? new Date(job.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}
+                  </td>
+                  <td className="whitespace-nowrap px-4 py-3">
+                    <div className="flex items-center gap-1">
+                      <Link href={`/job/${job.slug}`} target="_blank" rel="noopener noreferrer" className="rounded px-3 py-1 text-sm font-medium text-blue-700 transition-colors hover:bg-blue-50 hover:text-blue-900">View</Link>
+                      <Link href={`/jaishray/edit/${job.id}`} className="rounded px-3 py-1 text-sm font-medium text-blue-700 transition-colors hover:bg-blue-50 hover:text-blue-900">Edit</Link>
+                      <DeleteButton id={job.id} />
                     </div>
                   </td>
                 </tr>
-              )) : <tr><td colSpan={4} className="px-4 py-8 text-center text-gray-500">No posts found.</td></tr>}
+              )) : <tr><td colSpan={5} className="px-4 py-8 text-center text-gray-500">No posts found.</td></tr>}
             </tbody>
           </table>
         </div>
