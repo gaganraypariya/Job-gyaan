@@ -39,7 +39,7 @@ export default async function Home() {
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      <section className="overflow-hidden rounded-2xl bg-gradient-to-r from-blue-950 to-blue-900 px-6 py-10 text-white shadow-lg sm:px-10 sm:py-14">
+      <section className="overflow-hidden rounded-2xl bg-gradient-to-r from-blue-700 to-indigo-800 px-6 py-10 text-white shadow-lg sm:px-10 sm:py-14">
         <div className="mx-auto max-w-3xl text-center">
           <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl">Government Jobs, Results &amp; Exam Updates</h1>
           <p className="mx-auto mt-4 max-w-2xl text-base leading-7 text-blue-100 sm:text-lg">Find the latest central and state government recruitment notifications, results and admit cards.</p>
@@ -83,7 +83,7 @@ export default async function Home() {
           <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
             <h2 className="mb-4 text-lg font-bold text-gray-900">State Wise Government Jobs</h2>
             <div className="flex flex-wrap gap-2">
-              {STATES.map((state) => <Link key={state} href={`/state/${state.toLowerCase().replace(/\s+/g, '-')}`} className="rounded-lg bg-gray-100 px-3 py-2 text-xs font-medium text-gray-700 transition-colors hover:bg-blue-600 hover:text-white">{state}</Link>)}
+              {STATES.map((state) => <Link key={state} href={`/state/${state.toLowerCase().replace(/\s+/g, '- בה')}`} className="rounded-lg bg-gray-100 px-3 py-2 text-xs font-medium text-gray-700 transition-colors hover:bg-blue-600 hover:text-white">{state}</Link>)}
             </div>
           </section>
           <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
