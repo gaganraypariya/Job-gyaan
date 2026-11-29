@@ -16,13 +16,13 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body>
+      <body className="min-h-screen bg-gray-50 text-gray-900 dark:bg-gray-900 dark:text-white">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           <LanguageProvider>
             <SiteHeader />
             <main className="min-h-[65vh]">{children}</main>
-            <footer className="mt-12 border-t bg-white dark:border-gray-800 dark:bg-gray-950">
-              <div className="max-w-7xl mx-auto px-4 py-8 text-sm text-gray-600 dark:text-gray-300 flex flex-col sm:flex-row justify-between gap-5">
+            <footer className="mt-12 border-t border-gray-200 bg-white text-gray-600 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
+              <div className="mx-auto flex max-w-7xl flex-col justify-between gap-5 px-4 py-8 text-sm sm:flex-row">
                 <div>
                   <b className="text-blue-900 dark:text-blue-300">Job Gyaan</b>
                   <p className="mt-1 text-xs">Independent information portal. Verify every detail with the official notification.</p>
