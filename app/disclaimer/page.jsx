@@ -5,13 +5,18 @@ export const metadata = {
 
 export default function DisclaimerPage() {
   return (
-    <article className="max-w-3xl mx-auto px-4 py-10">
-      <h1 className="text-3xl font-bold text-blue-900">Disclaimer</h1>
-      <div className="mt-6 space-y-4 text-gray-700 leading-7">
-        <p><strong>This is a private website and not associated with any government body. Verify details from official notifications.</strong></p>
-        <p>Job Gyaan is an independent information portal. We share summaries and links relating to jobs, results, admit cards, answer keys, syllabi and admissions for general informational purposes only.</p>
-        <p>Although we make reasonable efforts to keep information current, we do not guarantee that any content is complete, accurate or up to date. Dates, eligibility criteria, fees, vacancies and other details may change. Always consult the relevant official notification or authority before applying, making a payment or taking any other action.</p>
-        <p>Links to third-party and official websites are provided for convenience. We are not responsible for the content, availability or practices of external websites.</p>
+    <article className="mx-auto max-w-3xl px-4 py-10 sm:px-6 lg:py-14">
+      <h1 className="text-3xl font-bold tracking-tight text-blue-900 dark:text-blue-200">Disclaimer</h1>
+      <div className="mt-6 space-y-4 text-base leading-7 text-gray-700 dark:text-gray-300">
+        <p>
+          <strong>Job Gyaan is a private, independent information portal and is not associated with any government organization.</strong>
+        </p>
+        <p>
+          We aggregate information from official sources to help users find job notifications, results, admit cards, answer keys, syllabi, and admissions updates. While we make reasonable efforts to keep this information current, details may change and we cannot guarantee that every listing is complete or error-free.
+        </p>
+        <p>
+          Users must verify all details—including dates, fees, and eligibility—on the relevant official website or notification before applying or taking any other action. The official source is authoritative.
+        </p>
       </div>
     </article>
   )
