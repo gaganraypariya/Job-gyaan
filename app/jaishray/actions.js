@@ -41,6 +41,7 @@ export async function signOutAdmin() {
 function readJob(formData) {
   const text = (key) => String(formData.get(key) || '').trim() || null
   const number = (key) => { const value = text(key); return value === null ? null : Number(value) }
+  const values = (key) => formData.getAll(key).map((value) => String(value).trim()).filter(Boolean)
 
   return {
     title: text('title'),
@@ -48,7 +49,8 @@ function readJob(formData) {
     category: text('category') || 'job',
     organization: text('organization'),
     location: text('location'),
-    qualification: text('qualification'),
+    qualification: values('qualification'),
+    tags: values('tags'),
     vacancies: number('vacancies'),
     start_date: text('start_date'),
     last_date: text('last_date'),

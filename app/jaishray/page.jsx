@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { BriefcaseBusiness, Link2, ListChecks, LogOut, Newspaper } from 'lucide-react'
+import { BriefcaseBusiness, Link2, ListChecks, LogOut, Newspaper, Tags } from 'lucide-react'
 import DeleteButton from '@/components/delete-button'
 import AdminSelectField from '@/components/admin-select-field'
 import { createSupabaseServerClient } from '@/lib/supabase-server'
@@ -9,6 +9,8 @@ import { saveJob, signOutAdmin } from './actions'
 const inputClass = 'mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-sm outline-none transition-all placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20'
 const sectionClass = 'space-y-4 rounded-xl border border-gray-200 bg-gray-50 p-4 sm:p-5'
 const gridClass = 'grid grid-cols-1 gap-4 md:grid-cols-2'
+const qualificationOptions = ['10th', '12th', 'Graduate', 'Post Graduate', 'Diploma', 'ITI', 'B.Tech']
+const tagOptions = ['Railway', 'Banking', 'Police', 'Teaching', 'Defence', 'Central Government']
 
 export default async function AdminPage() {
   const supabase = await createSupabaseServerClient()
@@ -56,11 +58,40 @@ export default async function AdminPage() {
           <div className={gridClass}>
             <Field label="Location" name="location" placeholder="City, state, or nationwide" />
             <Field label="State" name="state" placeholder="State or region" />
-            <AdminSelectField label="Qualification" name="qualification" options={['10th', '12th', 'Graduate', 'Post Graduate', 'B.Tech', 'Diploma', 'ITI']} />
             <Field label="Job type" name="job_type" placeholder="Full-time, contract, etc." />
             <Field label="Salary" name="salary" placeholder="Salary or pay scale" />
             <Field label="Vacancies" name="vacancies" type="number" placeholder="Number of openings" />
           </div>
+
+          <fieldset className="rounded-lg border border-gray-200 bg-white p-3 sm:p-4">
+            <legend className="px-1 text-sm font-semibold text-gray-800">Qualifications</legend>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
+              {qualificationOptions.map((qualification) => (
+                <label key={qualification} className="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm text-gray-700 hover:bg-gray-50">
+                  <input type="checkbox" name="qualification" value={qualification} className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
+                  {qualification}
+                </label>
+              ))}
+            </div>
+            <label className="mt-3 block text-sm font-medium text-gray-700">
+              Other qualification
+              <input type="text" name="qualification" placeholder="Enter another qualification" className={inputClass} />
+            </label>
+          </fieldset>
+
+          <fieldset className="rounded-lg border border-gray-200 bg-white p-3 sm:p-4">
+            <legend className="px-1 text-sm font-semibold text-gray-800">Job Tags</legend>
+            <p className="mb-2 text-xs text-gray-500">Select all categories that describe this job.</p>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {tagOptions.map((tag) => (
+                <label key={tag} className="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm text-gray-700 hover:bg-gray-50">
+                  <input type="checkbox" name="tags" value={tag} className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
+                  {tag}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
           <div className={gridClass}>
             <Field label="Application start date" name="start_date" type="date" />
             <Field label="Last date to apply" name="last_date" type="date" />
