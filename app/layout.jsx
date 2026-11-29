@@ -3,6 +3,7 @@ import Link from 'next/link'
 import SiteHeader from '@/components/site-header'
 import BackToTop from '@/components/back-to-top'
 import ThemeProvider from '@/components/theme-provider'
+import { LanguageProvider } from '@/lib/language-context'
 import { SITE_URL } from '@/lib/site'
 
 export const metadata = {
@@ -17,22 +18,24 @@ export default function RootLayout({ children }) {
     <html lang="en" suppressHydrationWarning>
       <body>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-          <SiteHeader />
-          <main className="min-h-[65vh]">{children}</main>
-          <footer className="mt-12 border-t bg-white dark:border-gray-800 dark:bg-gray-950">
-            <div className="max-w-7xl mx-auto px-4 py-8 text-sm text-gray-600 dark:text-gray-300 flex flex-col sm:flex-row justify-between gap-5">
-              <div>
-                <b className="text-blue-900 dark:text-blue-300">Job Gyaan</b>
-                <p className="mt-1 text-xs">Independent information portal. Verify every detail with the official notification.</p>
+          <LanguageProvider>
+            <SiteHeader />
+            <main className="min-h-[65vh]">{children}</main>
+            <footer className="mt-12 border-t bg-white dark:border-gray-800 dark:bg-gray-950">
+              <div className="max-w-7xl mx-auto px-4 py-8 text-sm text-gray-600 dark:text-gray-300 flex flex-col sm:flex-row justify-between gap-5">
+                <div>
+                  <b className="text-blue-900 dark:text-blue-300">Job Gyaan</b>
+                  <p className="mt-1 text-xs">Independent information portal. Verify every detail with the official notification.</p>
+                </div>
+                <nav aria-label="Legal and information" className="flex flex-wrap gap-x-5 gap-y-2">
+                  <Link href="/about" className="hover:text-blue-700 dark:hover:text-blue-300">About</Link>
+                  <Link href="/privacy-policy" className="hover:text-blue-700 dark:hover:text-blue-300">Privacy Policy</Link>
+                  <Link href="/disclaimer" className="hover:text-blue-700 dark:hover:text-blue-300">Disclaimer</Link>
+                </nav>
               </div>
-              <nav aria-label="Legal and information" className="flex flex-wrap gap-x-5 gap-y-2">
-                <Link href="/about" className="hover:text-blue-700 dark:hover:text-blue-300">About</Link>
-                <Link href="/privacy-policy" className="hover:text-blue-700 dark:hover:text-blue-300">Privacy Policy</Link>
-                <Link href="/disclaimer" className="hover:text-blue-700 dark:hover:text-blue-300">Disclaimer</Link>
-              </nav>
-            </div>
-          </footer>
-          <BackToTop />
+            </footer>
+            <BackToTop />
+          </LanguageProvider>
         </ThemeProvider>
       </body>
     </html>
